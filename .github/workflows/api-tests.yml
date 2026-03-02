@@ -45,7 +45,7 @@ jobs:
       - name: Execute API Tests
         run: >
           mvn clean test 
-          -Dsuite=${{ github.event.inputs.test_suite || 'regression.xml' }} 
+          -Dsuite=${{ github.event.inputs.test_suite || 'testng.xml' }} 
           -Denv=${{ github.event.inputs.environment || 'qa' }}
 
       # 4. Generates the Allure HTML Report
