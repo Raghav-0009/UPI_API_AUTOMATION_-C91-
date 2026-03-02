@@ -9,10 +9,10 @@ on:
       test_suite:
         description: 'Select Test Suite to Run'
         required: true
-        default: 'regression.xml'
+        default: 'testng.xml'
         type: choice
         options:
-          - regression.xml
+          - testng.xml
           - smoke.xml
       environment:
         description: 'Select Target Environment'
