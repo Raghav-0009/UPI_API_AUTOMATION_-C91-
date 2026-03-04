@@ -13,17 +13,18 @@ import io.restassured.specification.RequestSpecification;
 
 public class ProgramApi {
     private static final String BASE_URL = ConfigManager.getBaseUrl();
+    private static final AllureRestAssured ALLURE_FILTER = new AllureRestAssured();
     private static final String CREATE_PROGRAM_ENDPOINT = "/issuance/v1/orgs/cardPrograms";
     private static final String APPROVE_PROGRAM_ENDPOINT = "/issuance/v1/issuer/approvals";
     private static final String CREATE_PROGRAM_WALLET ="/issuance/v1/orgs/cardPrograms/wallets";
 
     private RequestSpecification getRequestSpec() {
-        return RestAssured.given()
-                .filter(new AllureRestAssured())
-                .log().all()
+        RequestSpecification spec = RestAssured.given()
+                .filter(ALLURE_FILTER)
                 .baseUri(BASE_URL)
                 .contentType("application/json")
                 .header("Authorization", "Bearer " + TokenManager.getToken());
+        return "true".equalsIgnoreCase(ConfigManager.getProperty("log.requests")) ? spec.log().all() : spec.log().ifValidationFails();
     }
 
     @Step("Create Program")

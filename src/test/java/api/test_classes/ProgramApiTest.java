@@ -11,27 +11,35 @@ import io.qameta.allure.Feature;
 import io.restassured.response.Response;
 import org.testng.Assert;
 import org.testng.ITestContext;
-import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
+import config.ConfigFlushListener;
 
+@Listeners(ConfigFlushListener.class)
 @Feature("Organization Program")
 public class ProgramApiTest {
 
     private ProgramApi programApi;
     private Faker faker;
 
-    @BeforeClass
+    @BeforeMethod
     public void setup() {
         programApi = new ProgramApi();
         faker = new Faker();
     }
 
-    @Test(groups = {"regression"},description = "Verify Create Program and Wallet Creation")
+    private void ensureSetup() {
+        if (faker == null) faker = new Faker();
+        if (programApi == null) programApi = new ProgramApi();
+    }
+
+    @Test(groups = {"regression", "single-program", "pair-org-program", "e2e"}, description = "Verify Create Program and Wallet Creation")
     @Description("Creates a Program, approves it, and then creates a Program Wallet.")
     public void testCreateandApproveProgram(ITestContext context) {
-
+        ensureSetup();
         // 1. RETRIEVE ORG ID
         String sharedOrgId = (String) context.getAttribute("sharedOrgId");
         if (sharedOrgId == null) {

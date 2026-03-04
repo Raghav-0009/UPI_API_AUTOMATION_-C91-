@@ -11,29 +11,37 @@ import io.qameta.allure.Feature;
 import io.restassured.response.Response;
 import org.testng.Assert;
 import org.testng.ITestContext;
-import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
 import java.text.SimpleDateFormat;
 import java.util.HashMap;
 import java.util.Map;
+import config.ConfigFlushListener;
 
+@Listeners(ConfigFlushListener.class)
 @Feature("Customer Onboarding Lifecycle")
 public class CustomerOnboardingApiTest {
 
     private CreateCustomerApi customerApi;
     private Faker faker;
 
-    @BeforeClass
+    @BeforeMethod
     public void setup() {
         customerApi = new CreateCustomerApi();
         faker = new Faker();
     }
 
-    @Test(groups = {"smoke", "regression"}, description = "Verify Customer Creation")
+    private void ensureSetup() {
+        if (faker == null) faker = new Faker();
+        if (customerApi == null) customerApi = new CreateCustomerApi();
+    }
+
+    @Test(groups = {"smoke", "regression", "single-customer", "pair-customer-vpa", "e2e"}, description = "Verify Customer Creation")
     @Description("Creates a new Customer using the dynamically generated Org and Program IDs.")
     public void testCreateCustomer(ITestContext context) {
-
+        ensureSetup();
         // ==========================================
         // 1. RETRIEVE IDs (Primary: Context, Fallback: Config)
         // ==========================================
@@ -93,6 +101,11 @@ public class CustomerOnboardingApiTest {
         String accountStatus = response.jsonPath().getString("customerAccountStatus");
         String accId = response.jsonPath().getString("accId");
         String customerId = response.jsonPath().getString("customerId");
+        // Masked account number from create customer response (for VPA flow)
+        String maskedAccountNumber = response.jsonPath().getString("maskedAccountNumber");
+        if (maskedAccountNumber == null || maskedAccountNumber.isEmpty()) {
+            maskedAccountNumber = response.jsonPath().getString("masked_account_number");
+        }
 
         Assert.assertEquals(message, "Customer Account created.", "Validate success message");
         Assert.assertEquals(internalCode, "00", "Validate internal success code is 00");
@@ -102,12 +115,20 @@ public class CustomerOnboardingApiTest {
         Assert.assertNotNull(accId, "Verify accId (Account ID) is generated");
 
         // ==========================================
-        // 6. PERSISTENCE
+        // 6. PERSISTENCE (for downstream tests e.g. VPA)
         // ==========================================
         context.setAttribute("sharedCustomerId", customerId);
         ConfigManager.setProperty("existing.customer.id", customerId);
         context.setAttribute("sharedAccountId", accId);
         ConfigManager.setProperty("existing.account.id", accId);
+        context.setAttribute("customerName", fullName);
+        context.setAttribute("customerMobile", mobile);
+        ConfigManager.setProperty("existing.customer.name", fullName);
+        ConfigManager.setProperty("existing.customer.mobile", mobile);
+        if (maskedAccountNumber != null && !maskedAccountNumber.isEmpty()) {
+            context.setAttribute("maskedAccountNumber", maskedAccountNumber);
+            ConfigManager.setProperty("existing.masked.account.number", maskedAccountNumber);
+        }
 
         System.out.println("✅ Customer creation complete. ID saved: " + customerId);
 
@@ -123,6 +144,13 @@ public class CustomerOnboardingApiTest {
 
         String kycmessage = Kycresponse.jsonPath().getString("message");
         Assert.assertEquals(kycmessage, "Customer KYC updated.", "Validate success message");
+
+        // Persist customer mobile from KYC request for VPA flow
+        String customerMobileFromKyc = Kycpayload.getMobile();
+        if (customerMobileFromKyc != null && !customerMobileFromKyc.isEmpty()) {
+            context.setAttribute("customerMobile", customerMobileFromKyc);
+            ConfigManager.setProperty("existing.customer.mobile", customerMobileFromKyc);
+        }
 
         // ==========================================
         // 8. ACCOUNT LOAD

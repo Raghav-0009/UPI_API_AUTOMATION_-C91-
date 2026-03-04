@@ -8,6 +8,7 @@ import java.util.Properties;
 public class ConfigManager {
 
     private static Properties properties;
+    private static volatile boolean dirty;
     private static final String FILE_PATH = "src/test/resources/config.properties";
 
     static {
@@ -48,6 +49,16 @@ public class ConfigManager {
         return getEnvProperty("base.url");
     }
 
+    /** Base URL for UPI / app APIs (e.g. VPA create, response fetch). Issuance APIs use {@link #getBaseUrl()}. */
+    public static String getAppBaseUrl() {
+        return getEnvProperty("app.base.url");
+    }
+
+    /** Fixed JWT for all VPA-related requests (vpa create, response fetch). */
+    public static String getVpaJwtToken() {
+        return getProperty("vpa.jwt.token");
+    }
+
     public static String getAuthEndpoint() {
         return getProperty("auth.endpoint");
     }
@@ -60,12 +71,18 @@ public class ConfigManager {
         return getEnvProperty("auth.password");
     }
 
-    // Method to save Dynamic IDs (OrgId, ProgramId) back to the file
+    // Updates in-memory only; call flushToFile() to persist (e.g. from suite listener).
     public static void setProperty(String key, String value) {
+        properties.setProperty(key, value);
+        dirty = true;
+    }
+
+    /** Writes in-memory properties to config file. Call from suite listener for batched I/O. */
+    public static void flushToFile() {
+        if (!dirty || properties == null) return;
         try (FileOutputStream output = new FileOutputStream(FILE_PATH)) {
-            properties.setProperty(key, value);
             properties.store(output, "Dynamically updated by automation framework");
-            System.out.println("💾 SAVED TO CONFIG: " + key + " = " + value);
+            dirty = false;
         } catch (IOException e) {
             System.err.println("Failed to write to config.properties!");
         }

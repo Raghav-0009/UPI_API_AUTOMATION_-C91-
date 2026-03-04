@@ -1,13 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Smoke: Customer + VPA in order. Use mvn test -Dsuite=smoke.xml -->
 <suite name="UPI API Smoke Suite" verbose="1">
-    <test name="Smoke Tests">
+    <listeners>
+        <listener class-name="config.ConfigFlushListener"/>
+    </listeners>
+    <test name="Smoke Tests" preserve-order="true">
         <groups>
             <run>
                 <include name="smoke"/>
             </run>
         </groups>
-        <packages>
-            <package name="api.test_classes.*"/>
-        </packages>
+        <classes>
+            <class name="api.test_classes.CustomerOnboardingApiTest"/>
+            <class name="api.upi.test_classes.VpaApiTest"/>
+            <class name="api.upi.test_classes.ResponseFetchApiTest"/>
+        </classes>
     </test>
 </suite>

@@ -15,18 +15,19 @@ import io.restassured.specification.RequestSpecification;
 public class CreateCustomerApi {
 
     private static final String BASE_URL = ConfigManager.getBaseUrl();
+    private static final AllureRestAssured ALLURE_FILTER = new AllureRestAssured();
     // Define all the endpoints for Customer actions
     private static final String CREATE_CUSTOMER_URL = "/issuance/v1/orgs/customers";
     private static final String CUSTOMER_KYC_URL = "/issuance/v1/customers/updateKYC";
     private static final String CUSTOMER_ACC_LOAD = "/issuance/v1/customers/accounts/load";
 
     private RequestSpecification getRequestSpec() {
-        return RestAssured.given()
-                .filter(new AllureRestAssured())
-                .log().all()
+        RequestSpecification spec = RestAssured.given()
+                .filter(ALLURE_FILTER)
                 .baseUri(BASE_URL)
                 .contentType("application/json")
                 .header("Authorization", "Bearer " + TokenManager.getToken());
+        return "true".equalsIgnoreCase(ConfigManager.getProperty("log.requests")) ? spec.log().all() : spec.log().ifValidationFails();
     }
 
     @Step("Customer Onboarding")

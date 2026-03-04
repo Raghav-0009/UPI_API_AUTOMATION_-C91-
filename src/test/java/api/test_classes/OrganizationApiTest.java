@@ -11,30 +11,38 @@ import io.qameta.allure.Feature;
 import io.restassured.response.Response;
 import org.testng.Assert;
 import org.testng.ITestContext;
-import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
+import config.ConfigFlushListener;
 
+@Listeners(ConfigFlushListener.class)
 @Feature("Organization Management Lifecycle")
 public class OrganizationApiTest {
 
     private OrganizationApi organizationApi;
     private Faker faker;
 
-    @BeforeClass
+    @BeforeMethod
     public void setup() {
         organizationApi = new OrganizationApi();
         faker = new Faker();
     }
 
+    private void ensureSetup() {
+        if (faker == null) faker = new Faker();
+        if (organizationApi == null) organizationApi = new OrganizationApi();
+    }
+
     //@Test(description = "Verify Create, Approve, and Load Money Flow")
-    @Test(groups = {"regression"}, description = "Verify Customer Creation with Invalid Email")
+    @Test(groups = {"regression", "single-org", "pair-org-program", "e2e"}, description = "Verify Customer Creation with Invalid Email")
     @Description("Creates an Org, saves ID to config.properties, sends for approval, and loads money.")
     public void testCreateAndApproveOrg(ITestContext context) {
-
+        ensureSetup();
         // ==========================================
         // 1. DATA PREPARATION
         // ==========================================
