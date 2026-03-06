@@ -18,12 +18,13 @@ public class ResponseFetchApi {
     private static final String RESPONSE_FETCH_URL = "/app/v1/response/fetch";
 
     private RequestSpecification getRequestSpec() {
-        return RestAssured.given()
+        //return RestAssured.given()
+        RequestSpecification spec=RestAssured.given()
                 .filter(ALLURE_FILTER)
                 .baseUri(BASE_URL)
                 .contentType("application/json")
-                .header("Authorization", "Bearer " + ConfigManager.getVpaJwtToken())
-                .log().all();
+                .header("Authorization", "Bearer " + ConfigManager.getVpaJwtToken());
+                return spec.log().all();
     }
 
     @Step("Fetch response for action")

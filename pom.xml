@@ -14,7 +14,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <aspectj.version>1.9.20.1</aspectj.version>
         <allure.version>2.24.0</allure.version>
-        <suite>regression.xml</suite>
+        <suite>src/test/resources/regression.xml</suite>
     </properties>
 
     <dependencies>

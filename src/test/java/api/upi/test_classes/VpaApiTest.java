@@ -50,6 +50,17 @@ public class VpaApiTest {
         );
     }
 
+    /**
+     * Gets string from response JSON path, trying primary path then fallback path.
+     */
+    private static String getJsonPathValue(Response response, String primaryPath, String fallbackPath) {
+        String value = response.jsonPath().getString(primaryPath);
+        if (value == null || value.isEmpty()) {
+            value = response.jsonPath().getString(fallbackPath);
+        }
+        return value;
+    }
+
     @Test(groups = {"smoke", "regression", "single-vpa", "pair-customer-vpa", "e2e"}, description = "Create VPA")
     @Description("Creates VPA using customer/account data from context or config and asserts create response.")
     public void testCreateVpa(ITestContext context) {
@@ -110,29 +121,21 @@ public class VpaApiTest {
         Assert.assertEquals(createResponse.getStatusCode(), 200, "VPA create should return 200");
 
         // Store reqMsgId from VPA create response (or request) for response/fetch API
-        String reqMsgIdForFetch = createResponse.jsonPath().getString("body.reqMsgId");
-        if (reqMsgIdForFetch == null || reqMsgIdForFetch.isEmpty()) {
-            reqMsgIdForFetch = createResponse.jsonPath().getString("reqMsgId");
-        }
+        String reqMsgIdForFetch = getJsonPathValue(createResponse, "body.reqMsgId", "reqMsgId");
         if (reqMsgIdForFetch == null || reqMsgIdForFetch.isEmpty()) {
             reqMsgIdForFetch = vpaCreateReqMsgId;
         }
         ConfigManager.setProperty("vpa.create.reqMsgId", reqMsgIdForFetch);
 
         // Store VPA from create response for further APIs
-        String vpa = createResponse.jsonPath().getString("content.vpa");
-        if (vpa == null || vpa.isEmpty()) {
-            vpa = createResponse.jsonPath().getString("vpa");
-        }
+        String vpa = getJsonPathValue(createResponse, "content.vpa", "vpa");
         if (vpa != null && !vpa.isEmpty()) {
             ConfigManager.setProperty("existing.vpa", vpa);
         }
 
         // ---------- 4. Assert VPA create response: statusCode (00 = success, B427 = VPA already exists) ----------
-        String statusCode = createResponse.jsonPath().getString("body.statusCode");
-        if (statusCode == null) statusCode = createResponse.jsonPath().getString("statusCode");
-        String statusMessage = createResponse.jsonPath().getString("body.statusMessage");
-        if (statusMessage == null) statusMessage = createResponse.jsonPath().getString("statusMessage");
+        String statusCode = getJsonPathValue(createResponse, "body.statusCode", "statusCode");
+        String statusMessage = getJsonPathValue(createResponse, "body.statusMessage", "statusMessage");
         boolean createSuccess = "00".equals(statusCode) || "B427".equals(statusCode);
         Assert.assertTrue(createSuccess, "VPA create statusCode should be 00 or B427, got: " + statusCode + " - " + statusMessage);
     }

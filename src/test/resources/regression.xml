@@ -12,6 +12,8 @@
             <class name="api.test_classes.CustomerOnboardingApiTest"/>
             <class name="api.upi.test_classes.VpaApiTest"/>
             <class name="api.upi.test_classes.ResponseFetchApiTest"/>
+            <class name="api.upi.test_classes.ProcessTransactionTest"/>
+            <class name="api.upi.test_classes.ResponseFetchApiTest"/>
         </classes>
     </test>
 </suite>

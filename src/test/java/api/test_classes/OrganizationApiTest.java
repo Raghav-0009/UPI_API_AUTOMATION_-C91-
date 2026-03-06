@@ -46,7 +46,7 @@ public class OrganizationApiTest {
         // ==========================================
         // 1. DATA PREPARATION
         // ==========================================
-        String orgName = "Fyp " + faker.company().name() + " Pvt Ltd";
+        String orgName = "Fyp " + faker.name().fullName() + " Pvt Ltd";
         String randomMobile = "919" + faker.number().digits(9);
         String randomPinCode = "1" + faker.number().digits(5);
         String randomIssuerCode = "FYP";

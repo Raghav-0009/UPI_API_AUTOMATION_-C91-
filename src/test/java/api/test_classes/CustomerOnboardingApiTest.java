@@ -62,7 +62,7 @@ public class CustomerOnboardingApiTest {
         // ==========================================
         // 2. GENERATE FAKER DATA FOR CUSTOMER
         // ==========================================
-        String fullName = faker.name().firstName() + " " + faker.name().lastName();
+        String fullName = faker.name().fullName();
         String gender = faker.options().option("M", "F");
         String mobile = "919" + faker.number().digits(9);
         String email = faker.internet().emailAddress();
